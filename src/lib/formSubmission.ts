@@ -1,38 +1,48 @@
-import { sendToN8n } from './n8n';
+import { sendToSupabase } from './supabase-webhook';
 import { appendToGoogleSheets } from './googlesheets';
 import type { FormSubmission } from './formTypes';
 
 export interface SubmissionDeliveryResult {
-  n8nDelivered: boolean;
+  supabaseDelivered: boolean;
   sheetsDelivered: boolean;
   success: boolean;
   details: {
-    n8nError?: string;
+    supabaseError?: string;
   };
 }
 
 /**
  * Fan out a form submission to every downstream integration.
+ * All submissions from roof-kit-for-realtors are marked as realtor referrals.
  * We consider the submission successful as long as at least one integration accepts it.
  */
 export async function dispatchFormSubmission(submission: FormSubmission & Record<string, unknown>): Promise<SubmissionDeliveryResult> {
-  const [n8nResult, sheetsResult] = await Promise.all([sendToN8n(submission), appendToGoogleSheets(submission)]);
+  // Mark all submissions from this site as realtor referrals
+  const enrichedSubmission = {
+    ...submission,
+    isRealtorReferral: true,
+  };
 
-  const n8nDelivered = n8nResult.ok;
+  const [supabaseResult, sheetsResult] = await Promise.all([
+    sendToSupabase(enrichedSubmission),
+    appendToGoogleSheets(enrichedSubmission),
+  ]);
+
+  const supabaseDelivered = supabaseResult.ok;
   const sheetsDelivered = sheetsResult;
-  const success = n8nDelivered || sheetsDelivered;
+  const success = supabaseDelivered || sheetsDelivered;
 
   if (!success) {
     console.error('Form submission fan-out failed for', submission.formType, {
-      n8nError: n8nResult.ok ? undefined : n8nResult.error,
+      supabaseError: supabaseResult.ok ? undefined : supabaseResult.error,
       sheetsDelivered,
     });
   }
 
   return {
-    n8nDelivered,
+    supabaseDelivered,
     sheetsDelivered,
     success,
-    details: n8nResult.ok ? {} : { n8nError: n8nResult.error },
+    details: supabaseResult.ok ? {} : { supabaseError: supabaseResult.error },
   };
 }

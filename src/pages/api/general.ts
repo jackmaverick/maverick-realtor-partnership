@@ -39,10 +39,10 @@ export const POST: APIRoute = async ({ request }) => {
     const submission = {
       ...cleanedData,
       formKey: 'general',
-      formType: 'General Contact',
+      formType: 'Realtor Referral',
       subject: data.subject || 'General Inquiry',
       submittedAt: new Date().toISOString(),
-      source: data.source || 'realtor-partnership-site/contact',
+      source: data.source || 'roofkitforrealtors.com/contact',
     };
 
     const delivery = await dispatchFormSubmission(submission);
@@ -53,8 +53,8 @@ export const POST: APIRoute = async ({ request }) => {
       );
     }
 
-    if (!delivery.n8nDelivered && delivery.details.n8nError) {
-      console.warn('General contact submission delivered without n8n:', delivery.details.n8nError);
+    if (!delivery.supabaseDelivered && delivery.details.supabaseError) {
+      console.warn('General contact submission delivered without Supabase:', delivery.details.supabaseError);
     }
 
     return new Response(
@@ -62,7 +62,7 @@ export const POST: APIRoute = async ({ request }) => {
         success: true,
         message: 'Form submitted successfully',
         delivery: {
-          n8n: delivery.n8nDelivered,
+          supabase: delivery.supabaseDelivered,
           sheets: delivery.sheetsDelivered,
         },
       }),

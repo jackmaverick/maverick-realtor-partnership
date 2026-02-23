@@ -63,7 +63,7 @@ export const POST: APIRoute = async ({ request }) => {
       annualRoofVolume: roofVolumeNumber,
       brokerage: data.brokerage || 'Not provided',
       submittedAt: new Date().toISOString(),
-      source: data.source || 'realtor-partnership-site/partners',
+      source: data.source || 'roofkitforrealtors.com/partners',
       priority: 'HIGH',
       tags: ['realtor-partnership', volumeTag],
     };
@@ -76,8 +76,8 @@ export const POST: APIRoute = async ({ request }) => {
       );
     }
 
-    if (!delivery.n8nDelivered && delivery.details.n8nError) {
-      console.warn('Partnership submission delivered without n8n:', delivery.details.n8nError);
+    if (!delivery.supabaseDelivered && delivery.details.supabaseError) {
+      console.warn('Partnership submission delivered without Supabase:', delivery.details.supabaseError);
     }
 
     return new Response(
@@ -85,7 +85,7 @@ export const POST: APIRoute = async ({ request }) => {
         success: true,
         message: 'Partnership inquiry submitted successfully. We look forward to working with you!',
         delivery: {
-          n8n: delivery.n8nDelivered,
+          supabase: delivery.supabaseDelivered,
           sheets: delivery.sheetsDelivered,
         },
       }),

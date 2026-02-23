@@ -53,7 +53,7 @@ export const POST: APIRoute = async ({ request }) => {
       propertyAddress: data.propertyAddress || 'Not provided',
       agentType: normalizedAgentType,
       submittedAt: new Date().toISOString(),
-      source: data.source || 'realtor-partnership-site/inspection',
+      source: data.source || 'roofkitforrealtors.com/inspection',
       priority: 'HIGH',
       tags: ['inspection-request', `agent-type-${agentType}`],
     };
@@ -66,8 +66,8 @@ export const POST: APIRoute = async ({ request }) => {
       );
     }
 
-    if (!delivery.n8nDelivered && delivery.details.n8nError) {
-      console.warn('Inspection request delivered without n8n:', delivery.details.n8nError);
+    if (!delivery.supabaseDelivered && delivery.details.supabaseError) {
+      console.warn('Inspection request delivered without Supabase:', delivery.details.supabaseError);
     }
 
     return new Response(
@@ -75,7 +75,7 @@ export const POST: APIRoute = async ({ request }) => {
         success: true,
         message: 'Inspection request submitted successfully. We will contact you within 24 hours.',
         delivery: {
-          n8n: delivery.n8nDelivered,
+          supabase: delivery.supabaseDelivered,
           sheets: delivery.sheetsDelivered,
         },
       }),
