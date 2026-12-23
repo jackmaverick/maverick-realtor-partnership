@@ -139,7 +139,7 @@ Vercel Analytics is enabled globally via `<Analytics />` in `src/layouts/BaseLay
 ## 📞 Contact
 
 **Maverick Exteriors**
-Phone: (913) 298-8759
+Phone: (913) 270-8652
 Kansas City, Kansas
 
 ---
